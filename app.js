@@ -37,12 +37,18 @@ const pc = x => Math.round(x * 100) + "%";
 const money = n => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const Q = ref => { const [id, i] = ref.split("."); return LES[id].q[+i]; };
 const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const IC = { home: I('<path d="M3 11l9-7 9 7v9H4z"/>'), path: I('<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/>'), sim: I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'), cards: I('<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h14v14"/>'), calc: I('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>'), x: I('<path d="M6 6l12 12M18 6L6 18"/>'), back: I('<path d="M15 5l-7 7 7 7"/>'), ok: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>') };
+const IC = { home: I('<path d="M3 11l9-7 9 7v9H4z"/>'), path: I('<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/>'), sim: I('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>'), cards: I('<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h14v14"/>'), calc: I('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M15 12h.01M9 16h.01M15 16h.01"/>'), x: I('<path d="M6 6l12 12M18 6L6 18"/>'), back: I('<path d="M15 5l-7 7 7 7"/>'), ok: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  fire: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8a1f" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-5 1-9z"/><path fill="#ffd23e" d="M12 12c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc42e" stroke="#d99a00" stroke-width="1.4" stroke-linejoin="round" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.500 9.400l6.600-.9z"/></svg>' };
+// desenho de cada lição na trilha
+const PIC = { bank: '<path d="M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>', pct: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/>', doc: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/>', chart: '<path d="M4 20V4M4 20h16M7 15l4-5 3 3 5-7"/>', umb: '<path d="M3 12a9 9 0 0 1 18 0zM12 12v6a2.500 2.500 0 0 1-5 0M12 3V2"/>', card: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>', home: '<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>', aim: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', shield: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/>', bulb: '<path d="M9 18h6M10 21h4M8 15a7 7 0 1 1 8 0v0H8z"/>', head: '<path d="M8 21v-4H6a2 2 0 0 1-2-2v-2l-1-1 2-4a7 7 0 1 1 11 6v7M10 8.500c0-2 4-2 4 .5 0 1.500-2 1.500-2 3"/>', chat: '<path d="M4 4h16v12H10l-5 4v-4H4zM8 9h8M8 12h5"/>', look: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', pie: '<path d="M11 4a8.500 8.500 0 1 0 9 9h-9z"/><path d="M15 3a7 7 0 0 1 6 6h-6z"/>', box: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>', turn: '<path d="M20 11a8 8 0 0 0-14-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14 4l3-3M21 20v-6h-6"/>', wave: '<path d="M2 12h4l3-8 5 16 3-8h5"/>', layer: '<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>', curve: '<path d="M4 4v16h16M7 17c1-8 5-10 12-11"/>', bars: '<path d="M6 3v4M6 15v5M12 5v3M12 17v3M18 3v2M18 12v5"/><rect x="4" y="7" width="4" height="8"/><rect x="10" y="8" width="4" height="9"/><rect x="16" y="5" width="4" height="7"/>', city: '<path d="M4 21V5l8-2v18M12 9h8v12M3 21h18M7.500 8h1M7.500 12h1M7.500 16h1M16 13h.5M16 17h.5"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/>', dial: '<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/><circle cx="12" cy="14" r="1.500"/>' };
+const PICS = { a1: "bank", a2: "pct", b1: "doc", b2: "chart", b3: "umb", b4: "card", c1: "home", c2: "aim", c3: "shield", d1: "bulb", e1: "head", e2: "chat", f1: "look", f2: "user", g1: "pie", g2: "box", g3: "umb", h1: "turn", h2: "wave", i1: "layer", i2: "curve", i3: "bars", j1: "city", l1: "umb", l2: "cal", n1: "curve", n2: "dial" };
+const disc = c => `<div class="disc">${mArt(c.m, stage(c))}</div>`, GOAL = 40;
 const face = (c, z) => `<span class="face" style="width:${z}px;height:${z}px">${mArt(c.m, stage(c), true)}</span>`;
 const bar = p => `<span class="bar"><i style="width:${pc(p)}"></i></span>`;
 const go = h => { if (location.hash === "#" + h) route(); else location.hash = h; };
 
-function head() { $("#stats").innerHTML = `<b>${streak()}</b> ${streak() === 1 ? "dia seguido" : "dias seguidos"} <b>${S.xp}</b> XP`; }
+function head() { const n = streak(); $("#stats").innerHTML = `<span role="img" aria-label="${n} ${n === 1 ? "dia seguido" : "dias seguidos"}">${IC.fire}${n}</span><span role="img" aria-label="${S.xp} pontos">${IC.star}${S.xp}</span>`; }
 function tabs(on) {
   const due = dueCards().length;
   $("#tabs").innerHTML = [["inicio", "Início", IC.home], ["trilha", "Trilha", IC.path], ["simulado", "Simulado", IC.sim], ["cards", "Cards", IC.cards], ["calculadora", "Contas", IC.calc]]
@@ -59,13 +65,16 @@ function home() {
   if (d) { const [y, m, dd] = d.split("-").map(Number), n = Math.round((new Date(y, m - 1, dd) - new Date(new Date().setHours(0, 0, 0, 0))) / DAY);
     plan = n < 0 ? "Essa data já passou. Marque a próxima." : n === 0 ? "A prova é hoje. Confie no que estudou." : left ? `Faltam <b>${n} ${n === 1 ? "dia" : "dias"}</b> e ${left} ${left === 1 ? "lição" : "lições"}: ${n >= left ? `uma lição a cada ${Math.max(1, Math.floor(n / left))} ${Math.floor(n / left) > 1 ? "dias" : "dia"}` : `cerca de ${Math.ceil(left / n)} lições por dia`}.` : `Faltam <b>${n} ${n === 1 ? "dia" : "dias"}</b>. Trilha completa: agora é simulado e cards.`; }
   const lastSim = S.sims.filter(s => s.c === c.id && s.full).slice(-1)[0], wr = Object.keys(S.wrong).filter(r => certOf(r.split(".")[0]) === c).length;
-  paint(`<section class="hero"><div><p>${h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}. ${c.mn} te espera na ${c.name}.</p>
-    <h1>${l ? esc(l.title) : "Trilha da " + c.name + " completa"}</h1><p>${l ? esc(l.sub) : "Faça o simulado inteiro para medir se está pronto."}</p>
-    <a class="btn inv" href="#${l ? (L(id).story ? "p-" : "s-") + id : "simulado"}">${l ? (L(id).story ? "Fazer a prova da lição" : "Começar a lição") : "Ir para o simulado"}</a></div><div class="art">${mArt(c.m, stage(c))}</div></section>
-  ${pickCert()}
-  <section class="pan"><h2>Seu caminho até a ${c.name}</h2>
+  const xp = S.days[today()] || 0, gp = Math.min(1, xp / GOAL), wd = (new Date().getDay() + 6) % 7, on = !!(l && S.at && S.at.id === id && S.at.i), CIR = 2 * Math.PI * 38;
+  paint(`${pickCert()}
+  <section class="hero"><div><p>${h < 5 ? "Boa madrugada" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}! ${c.mn} te espera na ${c.name}.</p>
+    <h1>${l ? esc(l.title) : "Trilha da " + c.name + " completa"}</h1><p>${l ? esc(l.sub) : "Faça o simulado inteiro para medir se está pronto."}</p></div>${disc(c)}
+    <a class="btn" href="#${l ? (L(id).story ? "p-" : "s-") + id : "simulado"}">${l ? (L(id).story ? "Fazer a prova da lição" : on ? "Continuar de onde parei" : "Começar a lição") : "Ir para o simulado"}</a></section>
+  <section class="two"><div class="goal"><svg class="ring" viewBox="0 0 90 90" role="img" aria-label="${xp} de ${GOAL} pontos hoje"><circle cx="45" cy="45" r="38"/>${xp ? `<circle class="p" cx="45" cy="45" r="38" stroke-dasharray="${gp * CIR} ${CIR}"/>` : ""}<text x="45" y="52">${xp}</text></svg><h2>${gp >= 1 ? "Meta de hoje batida!" : "Meta de hoje"}</h2><p>${gp >= 1 ? "O resto do dia é bônus." : `Faltam ${GOAL - xp} pontos. Uma lição com a prova já resolve.`}</p></div>
+  <div class="week" role="img" aria-label="Dias estudados nesta semana">${["S", "T", "Q", "Q", "S", "S", "D"].map((x, k) => { const y = S.days[plus(k - wd)]; return `<span class="${y ? "on" : ""} ${k === wd ? "now" : ""}"><i>${y ? IC.ok : ""}</i>${x}</span>`; }).join("")}</div></section>
+  <section class="pan"><h2>O que cai na ${c.name}</h2>
     ${c.themes.map(t => { const p = t[3].reduce((a, x) => a + (L(x).story ? .5 : 0) + (passed(x) ? .5 : 0), 0) / t[3].length; return `<div class="th"><span>${t[0]}</span><small>${t[1]}% da prova</small>${bar(p)}</div>`; }).join("")}
-    <p class="facts"><b>${c.n}</b> questões, <b>${c.ok}</b> acertos para passar, 2h30, ${c.fee}. ${c.pre}.</p></section>
+    <p class="note">${c.n} questões, ${c.ok} acertos para passar, 2h30, ${c.fee}. ${c.pre}.</p></section>
   <section class="two"><div class="pan"><h2>Data da prova</h2><label for="exam">Quando você pretende fazer?</label><input type="date" id="exam" value="${esc(d || "")}"><p>${plan}</p></div>
   <div class="pan"><h2>Para treinar hoje</h2><a class="go" href="#cards"><span>Cards para revisar</span><b>${dueCards().length}</b></a><a class="go" href="#simulado"><span>Questões que você errou</span><b>${wr}</b></a><a class="go" href="#simulado"><span>Último simulado completo</span><b>${lastSim ? lastSim.ok + "/" + lastSim.n : "nenhum"}</b></a></div></section>
   <details class="pan"><summary>Guardar ou recuperar meu progresso</summary><p>O progresso fica só neste aparelho. Copie o código abaixo para levar a outro, ou cole um código salvo e toque em recuperar.</p><label for="bk">Código do progresso</label><textarea id="bk" rows="3"></textarea><div class="row"><button class="btn sec" id="bkc">Copiar</button><button class="btn sec" id="bkr">Recuperar</button></div><p id="bkm" role="status"></p></details>
@@ -79,41 +88,46 @@ function home() {
 
 // ---------- trilha ----------
 function trail() {
-  const c = cur(), nx = nextOf(c); let n = 0;
-  paint(`${pickCert()}<header class="hd">${face(c, 76)}<div><h1>${c.name}</h1><p>${c.what} Mestre: ${c.mn}.</p></div></header>
-  ${c.themes.map(t => `<section class="pan"><h2>${t[0]} <small>${t[1]}% da prova</small></h2>${t[3].map(id => { n++; const l = LES[id], b = L(id).best; return `<a class="les ${passed(id) ? "done" : ""} ${id === nx ? "nx" : ""}" href="#l-${id}"><i>${passed(id) ? IC.ok : n}</i><span><b>${esc(l.title)}</b><small>${esc(l.sub)}</small></span><em>${b != null ? pc(b) : L(id).story ? "Falta a prova" : id === nx ? "Próxima" : ""}</em></a>`; }).join("")}</section>`).join("")}`);
+  const c = cur(), nx = nextOf(c), H = 112, off = [0, 1, 2, 1], X = k => 36 + off[k % 4] * 38; let n = 0;
+  const way = (a, b, y) => { let d = `M${X(a)} ${y(a)}`; for (let k = a; k < b; k++) d += `C${X(k)} ${y(k) + H * .5} ${X(k + 1)} ${y(k + 1) - H * .5} ${X(k + 1)} ${y(k + 1)}`; return d; };
+  paint(`${pickCert()}<header class="hd">${face(c, 84)}<div><h1>${c.name}</h1><p>${c.what}</p></div></header>
+  ${c.themes.map(t => { const a = n, m = t[3].length, y = k => (k - a) * H + H / 2, dn = t[3].findIndex(x => !passed(x)), last = dn < 0 ? m - 1 : dn; n += m;
+    return `<section class="unit"><div class="uh"><h2>${t[0]}</h2><small>${t[1]}% da prova</small></div><div class="way"><svg width="150" height="${m * H}" aria-hidden="true"><path d="${way(a, a + m - 1, y)}"/>${last > 0 ? `<path class="f" d="${way(a, a + last, y)}"/>` : ""}</svg>${t[3].map((id, k) => { const l = LES[id], b = L(id).best; return `<a class="les ${passed(id) ? "done" : ""} ${id === nx ? "nx" : ""}" style="padding-left:${X(a + k) - 36}px" href="#l-${id}"><i>${passed(id) ? IC.ok : I(PIC[PICS[id]])}</i><span><b>${esc(l.title)}</b><small>${passed(id) ? `Prova: ${pc(b)}` : b != null ? `Prova: ${pc(b)}, tente de novo` : L(id).story ? "Falta a prova" : id === nx ? "Sua próxima lição" : ""}</small></span></a>`; }).join("")}</div></section>`; }).join("")}`);
   bindCert();
 }
 function lesson(id) {
   const c = certOf(id), l = LES[id], t = themeOf(id);
   paint(`<a class="bk" href="#trilha">${IC.back} Trilha</a><header class="hd">${face(c, 76)}<div><p>${c.name}, ${t[0]}</p><h1>${esc(l.title)}</h1><p>${esc(l.sub)}</p></div></header>
   <div class="row"><a class="btn" href="#s-${id}">${L(id).story ? "Rever a lição" : "Começar"}</a><a class="btn sec" href="#p-${id}">Prova da lição${L(id).best != null ? ", " + pc(L(id).best) : ""}</a></div>
-  <section class="pan"><h2>Resumo para decorar</h2><dl>${l.k.map(k => `<dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd>`).join("")}</dl></section>`, c.id);
+  <section class="stack"><h2 style="margin-bottom:12px">Resumo para decorar</h2><dl>${l.k.map(k => `<div><dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd></div>`).join("")}</dl></section>`, c.id);
 }
 
 // ---------- lição em telas ----------
 let st = null;
+// rodapé fixo: o retorno da resposta aparece colado no botão, sem precisar rolar
+const foot = (prev, label, off) => `<div class="foot" id="ft"><div class="fb" id="fb" role="status"></div><nav><button class="btn sec" id="pv" ${prev ? "" : "disabled"} aria-label="Voltar">${IC.back}</button><button class="btn" id="nx" ${off ? "disabled" : ""}>${label}</button></nav></div>`;
+function tell(ok, why, combo) { $("#fb").innerHTML = `<b>${ok ? (combo > 2 ? combo + " seguidas!" : "Certo!") : "Ainda não"}</b>${fmt(why.replace(/^Certo\. /, ""))}`; $("#ft").className = "foot " + (ok ? "r" : "w"); $("#nx").disabled = false; }
 function story(id) { S.cert = certOf(id).id; save(); st = { id, i: (S.at && S.at.id === id && S.at.i < LES[id].s.length) ? S.at.i : 0 }; slide(); }
 function slide() {
   const { id, i } = st, l = LES[id], c = certOf(id), s = l.s[i], N = l.s.length, gate = s[0] === "tf" || s[0] === "c";
   S.at = { id, i }; save();
-  const opts = a => `<div class="ops">${a.map(([x, k]) => `<button data-k="${k}">${fmt(x)}</button>`).join("")}</div><div class="fb" id="fb" role="status"></div>`;
+  const opts = a => `<div class="ops">${a.map(([x, k]) => `<button data-k="${k}">${fmt(x)}</button>`).join("")}</div>`;
   let h = "";
-  if (s[0] === "m") h = `<div class="mst">${mArt(c.m, stage(c))}</div><p class="say">${fmt(s[1])}</p>`;
+  if (s[0] === "m") h = `<div class="mst">${disc(c)}</div><p class="say">${fmt(s[1])}</p>`;
   if (s[0] === "t") h = `<h1>${esc(s[1])}</h1><p>${fmt(s[2])}</p>`;
   if (s[0] === "b") h = `<strong class="big">${esc(s[1])}</strong><p>${fmt(s[2])}</p>`;
   if (s[0] === "l") h = `<h1>${esc(s[1])}</h1><ul>${s[2].map(x => `<li>${fmt(x)}</li>`).join("")}</ul>`;
   if (s[0] === "tb") h = `<h1>${esc(s[1])}</h1><div class="scroll"><table><thead><tr>${s[2].map(x => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${s[3].map(r => `<tr>${r.map(x => `<td>${fmt(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   if (s[0] === "tf") h = `<p class="kind">Verdadeiro ou falso?</p><h1>${fmt(s[1])}</h1>` + opts([["Verdadeiro", 1], ["Falso", 0]]);
   if (s[0] === "c") h = `<p class="kind">${esc(s[1])}</p><p class="say">${fmt(s[2])}</p><p class="kind">Como você responde?</p>` + opts(shuf(s[3].map((o, k) => [o[0], k])));
-  paint(`<div class="st"><div class="top2"><div class="dots">${l.s.map((_, j) => `<i class="${j <= i ? "f" : ""}"></i>`).join("")}</div><div class="bar2">${face(c, 34)}<span>${esc(l.title)}</span><a href="#l-${id}" aria-label="Fechar">${IC.x}</a></div></div>
-  <article class="k-${s[0]}">${h}</article><nav><button class="btn sec" id="pv" ${i ? "" : "disabled"} aria-label="Voltar">${IC.back}</button><button class="btn" id="nx" ${gate ? "disabled" : ""}>${i === N - 1 ? "Ir para a prova" : "Continuar"}</button></nav></div>`, c.id, true);
+  paint(`<div class="st"><div class="top2"><div class="bar2"><a href="#l-${id}" aria-label="Fechar">${IC.x}</a><span class="bar"><i style="width:${(i + 1) / N * 100}%"></i></span></div><p class="sub"><span>${esc(l.title)}</span><span>${i + 1} de ${N}</span></p></div>
+  <article class="k-${s[0]}">${h}</article>${foot(i, i === N - 1 ? "Ir para a prova" : "Continuar", gate)}</div>`, c.id, true);
   $("#pv").onclick = () => { st.i--; slide(); };
   $("#nx").onclick = () => { if (st.i < N - 1) { st.i++; slide(); return; } if (!L(id).story) { setL(id, { story: 1 }); gain(20); } S.at = null; save(); go("p-" + id); };
   $$(".ops button").forEach(b => b.onclick = () => {
     const ok = s[0] === "tf" ? (b.dataset.k === "1") === s[2] : s[3][+b.dataset.k][1], why = s[0] === "tf" ? s[3] : s[3][+b.dataset.k][2];
     $$(".ops button").forEach(o => { o.disabled = true; if (s[0] === "tf" ? (o.dataset.k === "1") === s[2] : s[3][+o.dataset.k][1]) o.classList.add("r"); }); if (!ok) b.classList.add("w");
-    $("#fb").innerHTML = `<b>${ok ? "Certo." : "Ainda não."}</b> ${fmt(why)}`; $("#fb").className = "fb " + (ok ? "r" : "w"); $("#nx").disabled = false;
+    tell(ok, why);
   });
 }
 
@@ -129,15 +143,15 @@ function quiz(id) { if (!S.run || S.run.kind !== "l" || S.run.les !== id) startR
 function question() {
   const R = S.run; if (!R) return go("simulado");
   const c = CERTS.find(x => x.id === R.c), full = R.kind === "f", [ref, ord] = R.qs[R.i], q = Q(ref), a = R.ans[R.i], n = R.qs.length, out = R.kind === "l" ? "l-" + R.les : "simulado";
-  paint(`<div class="st"><div class="top2"><span class="bar"><i style="width:${(R.i + 1) / n * 100}%"></i></span><div class="bar2"><span>Questão ${R.i + 1} de ${n}</span>${full ? `<b id="clk"></b>` : ""}<a href="#${out}" aria-label="Sair">${IC.x}</a></div></div>
-  <article><p class="kind">${full ? "Simulado completo da " + c.name : themeOf(ref.split(".")[0])[0]}</p><h1>${fmt(q[0])}</h1><div class="ops">${ord.map((k, j) => `<button data-k="${k}" ${full && a === k ? 'class="sel" aria-pressed="true"' : ""}><i>${"ABCD"[j]}</i><span>${fmt(q[1][k])}</span></button>`).join("")}</div><div class="fb" id="fb" role="status"></div></article>
-  <nav><button class="btn sec" id="pv" ${full && R.i ? "" : "disabled"} aria-label="Voltar">${IC.back}</button><button class="btn" id="nx" ${full || a != null ? "" : "disabled"}>${R.i === n - 1 ? "Entregar" : full && a == null ? "Pular" : "Próxima"}</button></nav>${full ? `<div class="map">${R.qs.map((_, j) => `<button data-j="${j}" class="${R.ans[j] != null ? "f" : ""}" ${j === R.i ? 'aria-current="true"' : ""} aria-label="Questão ${j + 1}">${j + 1}</button>`).join("")}</div>` : ""}</div>`, c.id, true);
-  const show = k => { const ok = k === 0; $$(".ops button").forEach(o => { o.disabled = true; if (o.dataset.k === "0") o.classList.add("r"); else if (+o.dataset.k === k) o.classList.add("w"); }); $("#fb").innerHTML = `<b>${ok ? "Certo." : "Ainda não."}</b> ${fmt(q[2])}`; $("#fb").className = "fb " + (ok ? "r" : "w"); $("#nx").disabled = false; };
+  paint(`<div class="st"><div class="top2"><div class="bar2"><a href="#${out}" aria-label="Sair">${IC.x}</a><span class="bar"><i style="width:${(R.i + 1) / n * 100}%"></i></span></div><p class="sub"><span>Questão ${R.i + 1} de ${n}</span>${full ? `<b id="clk"></b>` : ""}</p></div>
+  <article><p class="kind">${full ? "Simulado completo da " + c.name : themeOf(ref.split(".")[0])[0]}</p><h1>${fmt(q[0])}</h1><div class="ops">${ord.map((k, j) => `<button data-k="${k}" ${full && a === k ? 'class="sel" aria-pressed="true"' : ""}><i>${"ABCD"[j]}</i><span>${fmt(q[1][k])}</span></button>`).join("")}</div></article>
+  ${foot(full && R.i, R.i === n - 1 ? "Entregar" : full && a == null ? "Pular" : "Próxima", !full && a == null)}${full ? `<div class="map">${R.qs.map((_, j) => `<button data-j="${j}" class="${R.ans[j] != null ? "f" : ""}" ${j === R.i ? 'aria-current="true"' : ""} aria-label="Questão ${j + 1}">${j + 1}</button>`).join("")}</div>` : ""}</div>`, c.id, true);
+  const show = k => { const ok = k === 0; $$(".ops button").forEach(o => { o.disabled = true; if (o.dataset.k === "0") o.classList.add("r"); else if (+o.dataset.k === k) o.classList.add("w"); }); let cb = 0; for (let j = R.i; j >= 0 && R.ans[j] === 0; j--) cb++; tell(ok, q[2], cb); };
   if (!full && a != null) show(a);
   $$(".ops button").forEach(b => b.onclick = () => { const k = +b.dataset.k; R.ans[R.i] = k; save(); if (full) { $$(".ops button").forEach(o => { o.classList.toggle("sel", o === b); o.setAttribute("aria-pressed", o === b); }); $("#nx").textContent = R.i === n - 1 ? "Entregar" : "Próxima"; const m = $(`[data-j="${R.i}"]`); if (m) m.classList.add("f"); } else show(k); });
   $("#pv").onclick = () => { R.i--; save(); question(); };
   $("#nx").onclick = () => { if (R.i < n - 1) { R.i++; save(); question(); return; }
-    const miss = n - Object.keys(R.ans).length; if (full && miss && !R.warn) { R.warn = 1; $("#fb").textContent = `Você deixou ${miss} em branco. Toque em Entregar de novo para encerrar assim mesmo.`; $("#fb").className = "fb w"; return; } finish(); };
+    const miss = n - Object.keys(R.ans).length; if (full && miss && !R.warn) { R.warn = 1; $("#fb").textContent = `Você deixou ${miss} em branco. Toque em Entregar de novo para encerrar assim mesmo.`; $("#ft").className = "foot w"; return; } finish(); };
   $$("[data-j]").forEach(b => b.onclick = () => { R.i = +b.dataset.j; save(); question(); });
   clearInterval(tick);
   if (full) { const f = () => { const e = $("#clk"); if (!e) return clearInterval(tick); const s = Math.max(0, 9000 - Math.floor((Date.now() - R.t0) / 1000)); e.textContent = `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; if (!s) { clearInterval(tick); finish(); } }; f(); if (S.run) tick = setInterval(f, 1000); }
@@ -151,10 +165,11 @@ function finish() {
   else { S.sims.push({ c: c.id, full: R.kind === "f", ok, n, d: today() }); S.sims = S.sims.slice(-60); }
   S.run = null; gain(ok * 2 + (first ? 20 : 0));
   const nx = nextOf(c);
-  paint(`<section class="res"><div class="mst">${mArt(c.m, stage(c))}</div><strong class="big">${ok} de ${n}</strong><h1>${pass ? (R.kind === "f" ? "Você passaria na prova" : "Aprovado") : "Ainda não foi dessa vez"}</h1><p>${R.kind === "f" ? `A ${c.name} pede ${c.ok} acertos.` : `O mínimo é ${Math.ceil(PASS * n)} de ${n}.`} ${pass ? "Os erros abaixo valem uma leitura." : "Leia as explicações e tente de novo: a ordem das questões muda."}</p>
-  <div class="row"><button class="btn" id="again">${pass && R.kind === "l" && nx ? "Próxima lição" : "Tentar de novo"}</button><a class="btn sec" href="#${R.kind === "l" ? "trilha" : "simulado"}">${R.kind === "l" ? "Trilha" : "Simulados"}</a></div></section>
+  paint(`<section class="res">${pass ? `<div class="conf" aria-hidden="true">${Array.from({ length: 26 }, (_, k) => `<i style="left:${(k * 37 + 5) % 100}%;background:${["#1cb0f6", "#a560e8", "#ff6b6b", "#ffc42e", "#2fae4e"][k % 5]};animation-delay:${(k * 7 % 12) / 14}s"></i>`).join("")}</div>` : ""}<div class="mst">${disc(c)}</div><strong class="big">${ok} de ${n}</strong><h1>${pass ? (R.kind === "f" ? "Você passaria na prova" : "Aprovado") : "Ainda não foi dessa vez"}</h1><p>${R.kind === "f" ? `A ${c.name} pede ${c.ok} acertos.` : `O mínimo é ${Math.ceil(PASS * n)} de ${n}.`} ${pass ? (bad.length ? "Os erros abaixo valem uma leitura." : "Você acertou tudo.") : "Leia as explicações e tente de novo: a ordem das questões muda."}</p>
+  <div class="row"><button class="btn" id="again">${pass && R.kind === "l" && nx ? "Próxima lição" : "Tentar de novo"}</button>${bad.length ? `<button class="btn sec" id="fix">Refazer só ${bad.length === 1 ? "a que errei" : "as " + bad.length + " que errei"}</button>` : ""}<a class="btn sec" href="#${R.kind === "l" ? "trilha" : "simulado"}">${R.kind === "l" ? "Trilha" : "Simulados"}</a></div></section>
   ${R.kind !== "l" ? `<section class="pan"><h2>Acertos por tema</h2>${Object.entries(by).map(([t, v]) => `<div class="th"><span>${t}</span><small>${v[0]} de ${v[1]}</small>${bar(v[0] / v[1])}</div>`).join("")}</section>` : ""}
   ${bad.length ? `<section class="pan"><h2>O que revisar</h2>${bad.map(([r, a]) => { const q = Q(r); return `<div class="rev"><b>${fmt(q[0])}</b><p>${a == null ? "Você deixou em branco." : "Você marcou: " + fmt(q[1][a])}</p><p><b>Certa:</b> ${fmt(q[1][0])}</p><p>${fmt(q[2])}</p><a href="#l-${r.split(".")[0]}">${esc(LES[r.split(".")[0]].title)}</a></div>`; }).join("")}</section>` : ""}`, c.id);
+  if (bad.length) $("#fix").onclick = () => { startRun("e", c, shuf(bad.map(b => b[0]))); go("prova"); };
   $("#again").onclick = () => { if (R.kind === "l") { if (pass && nx) go((L(nx).story ? "p-" : "s-") + nx); else quiz(R.les); } else if (R.kind === "e") { go("simulado"); } else { startRun(R.kind, c, draw(c, R.kind === "f")); go("prova"); route(); } };
 }
 function sims() {

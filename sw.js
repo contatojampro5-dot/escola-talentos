@@ -1,0 +1,9 @@
+// Escola Talentos sem internet. Busca sempre a versão nova na rede; sem rede, usa a última guardada.
+const V = "talentos-v3", BASE = ["./", "index.html", "art.js", "cpa.js", "cpror.js", "cproi.js", "app.js", "manifest.json", "icon-512.png", "nunito.woff2"];
+self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("talentos-") && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => { if (r.ok || r.type === "opaque") { const k = r.clone(); caches.open(V).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+});

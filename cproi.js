@@ -2,7 +2,7 @@
 "use strict";
 LES.i1 = { title: "Fundos por dentro", sub: "Resolução CVM 175, FIDC, FIP, FII, ETF e tributação",
  s: [
-  ["m", "Eu sou **Salomão**. Escrevi: “Reparte com sete, e ainda até com oito, porque não sabes que mal haverá sobre a terra” (Eclesiastes 11.2). Diversificação com três mil anos. Agora vamos à parte técnica."],
+  ["m", "Chegamos à C‑Pro I, a mais técnica. Regra do **Touro**: nunca ponha o rebanho inteiro no mesmo pasto. Isso é diversificação, e a conversa começa pelos fundos."],
   ["t", "A Resolução CVM 175", "Um fundo pode ter várias **classes**, cada uma com **patrimônio separado**, e dentro delas **subclasses**, com prazos, taxas ou públicos diferentes. O prejuízo de uma classe não contamina a outra."],
   ["t", "Responsabilidade limitada", "O regulamento pode limitar a perda do cotista ao valor das suas cotas. Se o patrimônio ficar **negativo**, há plano de resolução e a classe pode ir à **insolvência**.\n\nNa responsabilidade ilimitada, o cotista pode ser chamado a aportar."],
   ["tb", "Fundos estruturados", ["Fundo", "Investe em", "Lembre"], [["FIDC", "Recebíveis", "Subordinação protege a cota sênior"], ["FIP", "Empresas", "Participa da gestão"], ["FII", "Imóveis e papéis", "Fechado, cota em bolsa"], ["ETF", "Um índice", "Cota em bolsa"]]],

@@ -2,7 +2,7 @@
 "use strict";
 LES.e1 = { title: "A cabeça do investidor", sub: "Finanças comportamentais, heurísticas e vieses",
  s: [
-  ["m", "Eu sou **Lídia**, vendedora de púrpura em Filipos (Atos 16). Vender bem é ouvir bem. Antes de falar de produto, vamos entender como as pessoas decidem."],
+  ["m", "Aqui é o **Touro** de novo, agora na C‑Pro R. Vender bem é ouvir bem. Antes de falar de produto, vamos entender como as pessoas decidem."],
   ["t", "Gente não é planilha", "A teoria clássica supõe um investidor racional. **Kahneman e Tversky** mostraram outra coisa: usamos atalhos mentais, as **heurísticas**, que às vezes viram erros previsíveis, os **vieses**."],
   ["b", "2x", "É mais ou menos quanto a dor de perder pesa em relação à alegria de ganhar o mesmo valor. É a **aversão à perda**, coração da Teoria do Prospecto."],
   ["l", "Atalhos mais cobrados", ["**Ancoragem**: ficar preso a um número inicial, como o preço de compra", "**Disponibilidade**: julgar pelo que vem fácil à memória", "**Representatividade**: achar que o passado recente vai se repetir"]],

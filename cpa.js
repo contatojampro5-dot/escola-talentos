@@ -4,7 +4,7 @@
 const LES = {};
 LES.a1 = { title: "Quem manda no sistema financeiro", sub: "CMN, Banco Central, CVM, Susep, Previc, B3 e FGC",
  s: [
-  ["m", "Eu sou **José**. No Egito, guardei trigo nos sete anos de fartura para o povo atravessar sete anos de fome (Gênesis 41). Dinheiro também precisa de regra e de quem fiscalize. Vamos ver quem é quem."],
+  ["m", "Eu sou o **Touro CPA**. No mercado, touro é sinal de alta, porque ataca de baixo para cima. Mas até touro precisa de cerca: dinheiro tem regra e tem quem fiscalize. Vamos ver quem é quem."],
   ["t", "Quem cria a regra e quem fiscaliza", "O sistema tem dois andares. No de cima, **órgãos normativos** definem as regras gerais. No de baixo, **supervisores** detalham, autorizam e punem.\n\nNa prova, quase sempre a pegadinha é trocar um andar pelo outro."],
   ["tb", "Os três ramos", ["Mercado", "Normativo", "Supervisor"], [["Moeda, crédito, câmbio e capitais", "CMN", "Banco Central e CVM"], ["Seguros e previdência aberta", "CNSP", "Susep"], ["Previdência fechada", "CNPC", "Previc"]]],
   ["l", "Memorize assim", ["**CMN**: fixa a meta de inflação e as diretrizes. Não atende cliente nem executa", "**Banco Central**: executa, supervisiona bancos e emite dinheiro. O **Copom**, dentro dele, define a Selic", "**CVM**: protege o investidor em ações, fundos, debêntures e ofertas"]],

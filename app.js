@@ -49,7 +49,7 @@ const did = k => { if (S.did.d !== today()) S.did = { d: today() }; S.did[k] = (
 
 // ---------- motor adaptativo ----------
 const { IT, BY } = montaItens(POOL), cid = id => id[1] === ":" ? id : "d:" + id;
-const lp = Loop({ S: () => S, save, today, plus, dk }), snd = lp.snd, vib = lp.vib, streak = lp.streak;
+const lp = Loop({ S: () => S, save, today, plus, dk }), som = Sons({ on: () => S.cfg.som }), snd = som.toca, vib = lp.vib, streak = lp.streak;
 const ari = Arisco({ S: () => S, save, today, plus, lp, corte: c => CERTS.find(x => x.id === c).ok, falta: () => daysTo(cur()), passo: () => { const x = nextOf(cur()); return x ? stepOf(x) : "s-treino"; }, fraco: () => { const w = weak(cur())[0]; return w ? "r-" + w : "s-treino"; } });
 // uma parte tem umas três telas de conceito; o resto da lição vira exercício
 const CONC = /^(t|l|b|tb|g|x|m)$/, partsOf = id => { const c = LES[id].s.map((s, i) => CONC.test(s[0]) ? i : -1).filter(i => i >= 0), n = Math.max(2, Math.round(c.length / 3)), out = Array.from({ length: n }, () => []); c.forEach((x, k) => out[Math.floor(k * n / c.length)].push(x)); return out; };
@@ -110,7 +110,9 @@ const gelo = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.50
 const who = (n, z, age, mood) => `<span class="face" style="width:${z}px;height:${z}px">${clientS(n, age, mood, true)}</span>`;
 const bar = p => `<span class="bar"><i style="width:${pc(p)}"></i></span>`;
 const go = h => { if (location.hash === "#" + h) route(); else location.hash = h; };
-const fx = ok => { snd(ok ? "certo" : "erro"); vib(ok ? 25 : [40, 50, 40]); };
+// depois da resposta: sequência longa ganha brilho e mugido; chute ganha bufada
+const eco = (ok, combo, tom, em = .32) => { if (ok && combo > 4 && combo % 5 === 0) snd("serie", { em }); else if (tom && tom.m === "bufa") snd("bufada", { em }); };
+const fx = (ok, em) => { snd(ok ? "acerto" : "erro", { em }); vib(ok ? 25 : [40, 50, 40]); };
 const conf = () => `<div class="conf" aria-hidden="true">${Array.from({ length: 26 }, (_, k) => `<i style="left:${(k * 37 + 5) % 100}%;background:${["#1cb0f6", "#a560e8", "#ff6b6b", "#ffc42e", "#2fae4e"][k % 5]};animation-delay:${(k * 7 % 12) / 14}s"></i>`).join("")}</div>`;
 
 function head() { const n = streak(), on = S.days[today()]; $("#stats").innerHTML = `<a href="#perfil" class="${on ? "" : "off"}" aria-label="Ofensiva: ${pl(n, "dia", "dias")}">${IC.fire}${n}</a><a href="#perfil" aria-label="${S.co} moedas">${moeda}${S.co}</a><a href="#coracoes" aria-label="${S.cfg.inf ? "Corações desligados" : pl(lp.hearts(), "coração", "corações")}">${heart(S.cfg.inf || lp.hearts())}${S.cfg.inf ? "∞" : lp.hearts()}</a>`; }
@@ -152,6 +154,9 @@ let news = [];
 // ---------- trilha (tela inicial) ----------
 const ringS = (id) => { const n = ptN(id) + 1, k = ptDone(id) + (passed(id) ? 1 : 0), C = 2 * Math.PI * 45, g = 9; return `<svg class="rg" viewBox="0 0 100 100" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<circle class="${i < k ? "f" : ""}" cx="50" cy="50" r="45" stroke-dasharray="${C / n - g} ${C}" stroke-dashoffset="${-(i * C / n + g / 2)}"/>`).join("")}</svg>`; };
 const OFF = [0, -56, -84, -56, 0, 56, 84, 56], bauS = open => `<svg viewBox="0 0 100 84" aria-hidden="true"><g class="${open ? "lidop" : ""}"><path d="M12 40V28Q12 10 32 10H68Q88 10 88 28V40Z" fill="#c98048"/><path d="M12 40V28Q12 10 32 10H42V40Z" fill="#b36c36"/><path d="M12 33H88V40H12Z" fill="#ffc42e"/></g>${open ? '<ellipse cx="50" cy="42" rx="34" ry="9" fill="#ffe08a"/>' : ""}<path d="M12 42H88V70Q88 78 80 78H20Q12 78 12 70Z" fill="#c98048"/><path d="M12 42H42V78H20Q12 78 12 70Z" fill="#b36c36"/><path d="M12 42H88V49H12Z" fill="#ffc42e"/><rect x="41" y="38" width="18" height="22" rx="5" fill="#ffc42e" stroke="#a87400" stroke-width="3"/><circle cx="50" cy="48" r="3.500" fill="#a87400"/></svg>`;
+// som de chegada do Tourinho: uma vez por recado, a cada abertura do app
+const ouviu = new Set();
+function cena(rc, fst) { const nv = news.map(x => x[2]).filter(Boolean).pop(), k = news.length ? "aviso" : rc ? rc.k : fst ? "oi" : "", n = news.length ? nv || "muu" : rc ? (rc.k === "cumpriu" ? "muu" : "bufada") : "muu"; if (!k || ouviu.has(k)) return; ouviu.add(k); som.entra(n, () => /^(#inicio)?$/.test(location.hash) && !!$(".nws,.hi .fala")); }
 function home() {
   const c = cur(), nx = nextOf(c), xp = S.days[today()] || 0, due = dueItems(c).length, U = UNITS[c.id], n = daysTo(c), fst = !S.xp && !S.diag.cpa && c.id === "cpa", cu = nx ? unitOf(nx) : null, rc = fst || news.length ? null : ari.recado(); let g = 0;
   const node = (id, k) => { const l = LES[id], done = passed(id), now = id === nx, some = ptDone(id) > 0 || L(id).best != null, x = OFF[k % 8]; return `${now && due >= 6 ? `<div class="node tre" style="--x:${OFF[(k + 7) % 8]}px"><a href="#s-treino" aria-label="Treino do Touro, ${due} itens"><i>${I('<path d="M6 7v10M3 9.500v5M18 7v10M21 9.500v5M6 12h12"/>')}</i></a><b>Treino do Touro</b><small>${pl(due, "item vencendo", "itens vencendo")}</small></div>` : ""}<div class="node ${done ? "done" : now ? "now" : some ? "some" : "new"}" style="--x:${x}px" data-id="${id}">${now ? `<span class="go1">${some ? "CONTINUAR" : "COMEÇAR"}</span>` : ""}<button data-n="${id}" aria-expanded="false" aria-label="${esc(l.title)}${done ? ", concluída" : ""}">${ringS(id)}<i>${done ? IC.ok : I(PIC[PICS[id]])}</i></button><b>${esc(l.title)}</b></div>`; };
@@ -163,7 +168,7 @@ function home() {
     ${spots.slice(0, 1).map(k => `<div class="tw ${OFF[k % 8] < 0 ? "rt" : "lt"}" style="top:${(k - a) * 148 + (isC && due >= 6 && u.l.indexOf(nx) <= k - a ? 148 : 0) + 6}px">${bull(isC ? "calmo" : dn ? "moeda" : "dorme", 116)}</div>`).join("")}
     <div class="node bau ${op ? "open" : dn ? "ready" : ""}" style="--x:${OFF[g % 8]}px"><button data-bau="${u.key}" aria-label="Baú da unidade${op ? ", já aberto" : dn ? ", pronto para abrir" : ", fechado"}">${bauS(op)}</button><small>${op ? "Aberto" : dn ? "Toque para abrir" : "Baú da unidade"}</small></div></div></section>`; }).join("")}
   <p class="note">Material de estudo próprio, sem vínculo com a Anbima e sem garantia de aprovação. Regras conferidas em 29/12/2026. Antes da prova, confira o edital e o programa em vigor no site da Anbima.</p>`);
-  bindCert(); $$("[data-nw]").forEach(b => b.onclick = () => { news = []; home(); }); $$("[data-ar]").forEach(b => b.onclick = () => { ari.fecha(b.dataset.ar); const x = b.closest(".ari"); x.remove(); });
+  bindCert(); $$("[data-nw]").forEach(b => b.onclick = () => { news = []; home(); }); cena(rc, fst); $$("[data-ar]").forEach(b => b.onclick = () => { ari.fecha(b.dataset.ar); const x = b.closest(".ari"); x.remove(); });
   const shut = () => { $$(".pop").forEach(x => x.remove()); $$("[data-n]").forEach(b => b.setAttribute("aria-expanded", "false")); };
   $$("[data-n]").forEach(b => b.onclick = () => { const id = b.dataset.n, was = b.getAttribute("aria-expanded") === "true"; shut(); if (was) return; snd("clique"); b.setAttribute("aria-expanded", "true"); const d = ptDone(id), N = ptN(id), done = passed(id), ahead = !done && id !== nx && !d && L(id).best == null, v = lv1(id), pw = d >= N;
     b.parentNode.insertAdjacentHTML("beforeend", `<div class="pop" role="dialog" aria-label="${esc(LES[id].title)}"><b>${esc(LES[id].title)}</b><p>${done ? `Prova: ${pc(L(id).best)}${v != null ? `. Domínio: ${lvName(v).toLowerCase()}` : ""}` : pw ? "Só falta a prova da lição: 8 questões." : `Etapa ${d + 1} de ${N}, uns 3 minutos`}</p><a class="btn w" href="#${done ? "r-" + id : stepOf(id)}">${done ? "Praticar de novo" : pw ? "Fazer a prova" : ahead ? "Começar mesmo assim" : d ? "Continuar" : "Começar"}</a><div class="lk"><a href="#l-${id}">Resumo</a>${done ? `<a href="#p-${id}">Refazer a prova</a>` : pw ? "" : `<a href="#p-${id}">Já sei, ir para a prova</a>`}</div></div>`); const p = $(".pop"); p.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
@@ -172,7 +177,7 @@ function home() {
 }
 // ---------- ofensiva, baú, corações ----------
 const wkRow = () => { const wd = (new Date().getDay() + 6) % 7; return `<div class="week" role="img" aria-label="Dias estudados nesta semana">${["S", "T", "Q", "Q", "S", "S", "D"].map((x, k) => { const d = plus(k - wd), y = S.days[d], f = S.froz[d]; return `<span class="${y ? "on" : f ? "ice" : ""} ${k === wd ? "now" : ""}"><i>${y ? IC.ok : f ? gelo : ""}</i>${x}</span>`; }).join("")}</div>`; };
-function after(cb) { if (!S.days[today()] || S.stk === today()) return cb(); S.stk = today(); save(); snd("fogo"); vib([30, 60, 30]); const n = streak();
+function after(cb) { if (!S.days[today()] || S.stk === today()) return cb(); S.stk = today(); save(); snd("fogo"); snd("muu", { em: 1.05, d: .38, tom: 1.08 }); vib([30, 60, 30]); const n = streak();
   paint(`<section class="res full1"><div class="fire">${IC.fire}<strong>${n}</strong></div><h1>${n === 1 ? "Ofensiva acesa!" : `${n} dias de ofensiva!`}</h1>${wkRow()}${fala("ofensiva", "festa", 130)}<button class="btn" id="nx">Continuar</button></section>`, null, true); $("#nx").onclick = cb; }
 function chest(key) {
   const u = Object.values(UNITS).flat().find(x => x.key === key); if (!u || !unitDone(u) || S.bau[key]) return go("inicio");
@@ -186,7 +191,7 @@ function hearts() {
   <p>${inf ? "Você estuda sem limite de erros." : full ? "Cada erro numa etapa da trilha custa um. Treino, revisão e provas não gastam." : `Volta 1 em ${w} min. Treino, revisão e provas não gastam corações.`}</p>
   <div class="row col">${paused ? `<button class="btn" id="bk1" ${n || inf ? "" : "disabled"}>Voltar para a lição</button>` : ""}${full ? "" : `<a class="btn ${paused && n ? "sec" : ""}" href="#s-cura">Treinar e ganhar 1 coração</a><button class="btn sec" id="buy" ${S.co >= 30 ? "" : "disabled"}>${moeda} Encher por 30 moedas</button>`}<a class="btn sec" href="#inicio">Trilha</a></div></section>
   <section class="pan"><label class="sw"><span><b>Estudar sem corações</b><small>Para quem está com a prova perto</small></span><input type="checkbox" id="inf" ${inf ? "checked" : ""}></label></section>`);
-  if ($("#buy")) $("#buy").onclick = () => { if (S.co < 30) return; S.co -= 30; lp.heal(5); snd("bau"); hearts(); head(); };
+  if ($("#buy")) $("#buy").onclick = () => { if (S.co < 30) return; S.co -= 30; lp.heal(5); snd("moeda"); snd("cura", { em: .2 }); hearts(); head(); };
   if ($("#bk1")) $("#bk1").onclick = resume; $("#inf").onchange = e => { S.cfg.inf = e.target.checked ? 1 : 0; save(); hearts(); head(); };
 }
 // ---------- liga ----------
@@ -209,12 +214,12 @@ function perfil() {
   <section class="pan"><h2>Meta diária</h2><div class="gls">${[[20, "Leve"], [40, "Regular"], [80, "Forte"], [120, "Intensa"]].map(([v, n]) => `<button data-g="${v}" aria-pressed="${S.goal === v}"><b>${n}</b><small>${v} XP</small></button>`).join("")}</div></section>
   <section class="pan"><h2>Plano de hoje</h2><div class="todo">${p.t.map(([k, t, s, href, min, ok]) => `<a href="#${href}" class="${ok ? "ok" : ""}"><i>${ok ? IC.ok : ""}</i><span><b>${t}</b><small>${esc(s)}</small></span><small>${ok ? "Feito" : min + " min"}</small></a>`).join("")}</div><label for="exam">Data da sua prova</label><input type="date" id="exam" value="${esc(d || "")}"><p>${p.msg}</p></section>
   <section class="pan"><h2>Domínio por tema</h2>${est != null ? `<p>Pelo que você respondeu até aqui, a estimativa para uma prova hoje é de <b>${Math.round(est)} de ${c.n}</b>. Passa com ${c.ok}. É uma conta do app, não uma garantia.</p>` : "<p>Responda mais um pouco e eu estimo sua nota.</p>"}${c.themes.map(t => { const v = level(t[3]); return `<div class="th"><span>${t[0]}</span><small>${t[1]}% da prova</small>${bar(v || 0)}<small class="full">Trilha ${pc(part(t[3]))} <em class="lv ${lvCls(v)}">${lvName(v)}</em></small></div>`; }).join("")}${c.id === "cpa" ? `<a class="btn sec" href="#mapa">Ver os 87 assuntos do programa</a>` : ""}<p class="note">${c.n} questões, ${c.ok} acertos para passar, 2h30, ${c.fee}. ${c.pre}.</p></section>
-  <section class="pan"><h2>Ajustes</h2>${[["som", "Sons", "Acerto, erro e conclusão"], ["vib", "Vibração", navigator.vibrate ? "A cada resposta" : "Este aparelho não permite pelo navegador"], ["inf", "Estudar sem corações", "Para quem está com a prova perto"], ["ari", "Tourinho arisco", "Provoca quando seu ritmo cai"]].map(([k, a, b]) => `<label class="sw"><span><b>${a}</b><small>${b}</small></span><input type="checkbox" data-cf="${k}" ${S.cfg[k] ? "checked" : ""} ${k === "vib" && !navigator.vibrate ? "disabled" : ""}></label>`).join("")}</section>
+  <section class="pan"><h2>Ajustes</h2>${[["som", "Sons", "Efeitos e a voz do Tourinho"], ["vib", "Vibração", navigator.vibrate ? "A cada resposta" : "Este aparelho não permite pelo navegador"], ["inf", "Estudar sem corações", "Para quem está com a prova perto"], ["ari", "Tourinho arisco", "Provoca quando seu ritmo cai"]].map(([k, a, b]) => `<label class="sw"><span><b>${a}</b><small>${b}</small></span><input type="checkbox" data-cf="${k}" ${S.cfg[k] ? "checked" : ""} ${k === "vib" && !navigator.vibrate ? "disabled" : ""}></label>`).join("")}</section>
   <details class="pan"><summary>Guardar ou recuperar meu progresso</summary><p>O progresso fica só neste aparelho. Copie o código abaixo para levar a outro, ou cole um código salvo e toque em recuperar.</p><label for="bk">Código do progresso</label><textarea id="bk" rows="3"></textarea><div class="row"><button class="btn sec" id="bkc">Copiar</button><button class="btn sec" id="bkr">Recuperar</button></div><p id="bkm" role="status"></p></details>`);
   bindCert(); const again = () => { const y = scrollY; perfil(); head(); scrollTo(0, y); };
   const bc = () => { $("#m0").onclick = () => { mon--; $("#cal").innerHTML = calM(); bc(); }; $("#m1").onclick = () => { mon++; $("#cal").innerHTML = calM(); bc(); }; }; bc();
   $("#ice").onclick = () => { if (S.co < 50 || S.fz > 1) return; S.co -= 50; S.fz++; save(); snd("bau"); again(); };
-  $$("[data-g]").forEach(b => b.onclick = () => { S.goal = +b.dataset.g; save(); snd("clique"); again(); }); $$("[data-cf]").forEach(b => b.onchange = () => { S.cfg[b.dataset.cf] = b.checked ? 1 : 0; save(); head(); snd("certo"); });
+  $$("[data-g]").forEach(b => b.onclick = () => { S.goal = +b.dataset.g; save(); snd("clique"); again(); }); $$("[data-cf]").forEach(b => b.onchange = () => { S.cfg[b.dataset.cf] = b.checked ? 1 : 0; save(); head(); if (b.dataset.cf === "som") { if (S.cfg.som) som.entra("muu", () => 1); else som.cala(); } });
   $("#exam").onchange = e => { S.date[c.id] = e.target.value; save(); again(); };
   $("#bk").value = JSON.stringify(S);
   $("#bkc").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); $("#bkm").textContent = "Código copiado."; } catch (e) { $("#bk").select(); $("#bkm").textContent = "Selecionei o código. Copie pelo menu do aparelho."; } };
@@ -277,7 +282,7 @@ function session(kind, les, part) {
   else for (let i = 0; i < (kind === "cura" ? 6 : 10); i++) slots.push({ e: i % 4 === 3 ? "jogo" : les ? "new" : "due" });
   const rest = avail(bg.length ? bg : [nextOf(c) || lessons(c)[0]]);
   ses = { kind, les, part, c, slots, i: 0, redo: [], used: new Set(), count: {}, last: "", top: kind === "part" ? PT[les][part][0] : 99, own: les ? avail([les]) : rest, rest, ok: 0, n: 0, combo: 0, best: 0, t0: Date.now(), done: 0 };
-  ari.zera(); step();
+  ari.zera(); som.zera(); step();
 }
 function choose(sl) {
   const s = ses, ctx = { used: s.used, last: s.last, count: s.count }, tau = s.own.filter(x => x.sl <= s.top).map(x => sl.at != null && x.sl === sl.at ? { ...x, w: .55 } : x), only = a => a.map(x => ({ ...x, f: x.f.filter(f => GAME.includes(f)) })).filter(x => x.f.length), go2 = (a, o) => a.length ? Motor.pick(S, a, { ...ctx, ...o }) : null;
@@ -313,21 +318,21 @@ function concept(i) {
 function exer(it, f, redo) {
   const s = ses, x = EX.make(f, it), t0 = Date.now(); let chk = null, end = false; s.used.add(it.id); s.last = f; s.count[f] = (s.count[f] || 0) + 1;
   paint(frame(`<p class="kind">${redo ? '<em class="lv m">Mais uma chance</em> ' : ""}${x.kind}</p>${x.html}`, ft1("Verificar", true), "ex f-" + f), s.c.id, true); quit(); $("article").dataset.it = it.id; if (x.auto) $("#ft").classList.add("mute");
-  const done = r => { if (end) return; end = true; const sec = (Date.now() - t0) / 1000; s.n++;
+  const done = r => { if (end) return; end = true; let perdeu = 0; const sec = (Date.now() - t0) / 1000; s.n++;
     if (r.parts) r.parts.forEach(([id, ok]) => { learn(id, f, ok, sec / r.parts.length); s.used.add(id); }); else learn(it.id, f, r.ok, sec);
     if (Q(it.id) && /^(mcq|num|julga)$/.test(f)) { S.seen[it.id] = (S.seen[it.id] || 0) + 1; if (!r.ok) S.wrong[it.id] = 1; else if (f !== "julga") delete S.wrong[it.id]; }
-    if (r.ok) { s.ok++; s.combo++; s.best = Math.max(s.best, s.combo); } else { s.combo = 0; if (!redo && s.redo.length < 4) s.redo.push({ it, f }); if (s.kind === "part" && !redo && !S.cfg.inf) { lp.lose(); $("#hp").innerHTML = heart(1) + lp.hearts(); $("#hp").classList.add("hit"); } }
-    save(); fx(r.ok); const tom = r.parts ? null : ari.resposta(r.ok, sec); humor($("article"), r.ok ? "festa" : tom && tom.m === "bufa" ? "bufa" : "triste", r.ok ? "pula" : "treme"); $("#ft").classList.remove("mute");
+    if (r.ok) { s.ok++; s.combo++; s.best = Math.max(s.best, s.combo); } else { s.combo = 0; if (!redo && s.redo.length < 4) s.redo.push({ it, f }); if (s.kind === "part" && !redo && !S.cfg.inf) { lp.lose(); perdeu = 1; $("#hp").innerHTML = heart(1) + lp.hearts(); $("#hp").classList.add("hit"); } }
+    save(); fx(r.ok, x.auto ? .22 : 0); const tom = r.parts ? null : ari.resposta(r.ok, sec); if (perdeu) snd("coracao", { em: .42 }); eco(r.ok, s.combo, tom, perdeu ? 1.05 : .32); humor($("article"), r.ok ? "festa" : tom && tom.m === "bufa" ? "bufa" : "triste", r.ok ? "pula" : "treme"); $("#ft").classList.remove("mute");
     tell(r.ok, `${!r.ok && r.sol ? `**Certo:** ${r.sol}\n` : ""}${r.why || ""}${r.more ? "\n" + r.more : ""}`, s.combo, tom); $("#nx").textContent = "Continuar"; $("#nx").onclick = () => { if (s.kind === "part" && !redo && !r.ok && !S.cfg.inf && !lp.hearts()) { s.done++; s.i++; paused = s; ses = null; return hearts(); } next(); }; };
   $("#nx").onclick = () => chk && done(chk());
   x.start($("article"), { ready: fn => { if (end) return; chk = fn; $("#nx").disabled = !fn; }, done });
 }
 function resume() { ses = paused; paused = null; if (ses) step(); else go("inicio"); }
 function endSes() {
-  const s = ses, min = (Date.now() - s.t0) / 1000, p = s.n ? s.ok / s.n : 1, perf = s.ok === s.n && s.n > 3, xp = (s.kind === "cura" ? 5 : 10) + Math.min(5, Math.floor(s.best / 2)) + (perf ? 5 : 0), g0 = S.days[today()] || 0; ses = null; let nxp = null;
+  const s = ses, min = (Date.now() - s.t0) / 1000, p = s.n ? s.ok / s.n : 1, perf = s.ok === s.n && s.n > 3, xp = (s.kind === "cura" ? 5 : 10) + Math.min(5, Math.floor(s.best / 2)) + (perf ? 5 : 0), g0 = S.days[today()] || 0; ses = null; let nxp = null; const cur0 = s.kind === "cura";
   if (s.kind === "part") { const nova = s.part >= ptDone(s.les); if (nova) { S.pt[s.les] = s.part + 1; did("pt"); } if (ptDone(s.les) >= ptN(s.les) && !L(s.les).story) setL(s.les, { story: 1 }); if (!passed(s.les)) nxp = stepOf(s.les); } else if (s.les) did("weak"); else did("tr");
-  if (s.kind === "cura") lp.heal(1); if (perf) S.co += 2; gain(xp); snd("fim"); vib([30, 40, 80]);
-  const hit = g0 < S.goal && S.days[today()] >= S.goal;
+  if (s.kind === "cura") lp.heal(1); if (perf) S.co += 2; gain(xp); vib([30, 40, 80]);
+  const hit = g0 < S.goal && S.days[today()] >= S.goal; snd(cur0 ? "cura" : "fim", { perf }); snd("xp", { em: cur0 ? .85 : 1.25 }); if (hit || perf) snd("moeda", { em: cur0 ? 1.25 : 1.65 });
   paint(`<section class="res full1">${conf()}${hit && S.cfg.ari ? fala(ari.frase("cumpriu", { x: S.days[today()] }), "arisco", 190) : fala(perf ? "perfeito" : "fim", "festa", 190)}<h1>${s.kind === "cura" ? "Coração recuperado!" : s.kind === "part" ? "Etapa completa!" : "Treino completo!"}</h1><div class="cds"><div class="c1"><small>XP</small><b>+${xp}</b></div><div class="c2"><small>Acertos</small><b>${pc(p)}</b></div><div class="c3"><small>Tempo</small><b>${Math.floor(min / 60)}:${String(Math.floor(min % 60)).padStart(2, "0")}</b></div></div>${hit ? `<p class="hit1">${moeda} Meta do dia batida: +5 moedas</p>` : perf ? `<p class="hit1">${moeda} Sem erros: +2 moedas</p>` : ""}<div class="row col"><button class="btn" id="nx">Continuar</button>${nxp && s.kind !== "cura" ? `<button class="btn sec" id="n2">${nxp[0] === "p" ? "Fazer a prova da lição" : "Emendar a próxima etapa"}</button>` : ""}</div></section>`, s.c.id, true);
   $("#nx").onclick = () => after(() => s.kind === "cura" && paused ? resume() : go("inicio")); if ($("#n2")) $("#n2").onclick = () => after(() => go(nxp));
 }
@@ -335,7 +340,7 @@ function endSes() {
 // ---------- provas: l lição, r treino livre, q rápido, e erros, d diagnóstico, f completo ----------
 const mix = refs => refs.map(r => [r, shuf([0, 1, 2, 3])]);
 let tick = 0;
-function startRun(kind, c, refs, extra) { ari.zera(); S.run = Object.assign({ kind, c: c.id, qs: mix(refs), ans: {}, i: 0, t0: Date.now() }, extra || {}); save(); }
+function startRun(kind, c, refs, extra) { ari.zera(); som.zera(); S.run = Object.assign({ kind, c: c.id, qs: mix(refs), ans: {}, i: 0, t0: Date.now() }, extra || {}); save(); }
 const run = (k, refs, extra) => { startRun(k, cur(), refs, extra); go("prova"); };
 function draw(c, full) {
   const out = []; c.themes.forEach(t => out.push(...pick(t[3].flatMap(train), full ? t[2] : Math.max(1, Math.round(t[1] / 10)))));
@@ -354,7 +359,7 @@ function question() {
   const show = (k, tom) => { const ok = k === 0; $$(".ops button").forEach(o => { o.disabled = true; o.querySelector("small").hidden = o.dataset.k === "0" || !o.querySelector("small").textContent; if (o.dataset.k === "0") o.classList.add("r"); else if (+o.dataset.k === k) o.classList.add("w"); }); let cb = 0; for (let j = R.i; j >= 0 && R.ans[j] === 0; j--) cb++; tell(ok, q.x, cb, tom); };
   if (a == null) R.tq = Date.now();
   if (!full && a != null) show(a);
-  $$(".ops button").forEach(b => b.onclick = () => { const k = +b.dataset.k; R.ans[R.i] = k; if (!full) { score(ref, k === 0, (Date.now() - (R.tq || Date.now())) / 1000); R.tom = ari.resposta(k === 0, (Date.now() - (R.tq || Date.now())) / 1000); fx(k === 0); } else snd("clique"); save(); if (full) { $$(".ops button").forEach(o => { o.classList.toggle("sel", o === b); o.setAttribute("aria-pressed", o === b); }); $("#nx").textContent = last ? "Entregar" : "Próxima"; const m = $(`[data-j="${R.i}"]`); if (m) m.classList.add("f"); } else { show(k, R.tom); delete R.tom; } });
+  $$(".ops button").forEach(b => b.onclick = () => { const k = +b.dataset.k; R.ans[R.i] = k; if (!full) { score(ref, k === 0, (Date.now() - (R.tq || Date.now())) / 1000); R.tom = ari.resposta(k === 0, (Date.now() - (R.tq || Date.now())) / 1000); fx(k === 0); let cb = 0; for (let j = R.i; j >= 0 && R.ans[j] === 0; j--) cb++; eco(k === 0, cb, R.tom); } else snd("clique"); save(); if (full) { $$(".ops button").forEach(o => { o.classList.toggle("sel", o === b); o.setAttribute("aria-pressed", o === b); }); $("#nx").textContent = last ? "Entregar" : "Próxima"; const m = $(`[data-j="${R.i}"]`); if (m) m.classList.add("f"); } else { show(k, R.tom); delete R.tom; } });
   $("#pv").onclick = () => { R.i--; save(); question(); };
   $("#nx").onclick = () => { if (R.i === R.qs.length - 1 && isEx(R) || last) { const miss = R.qs.filter((_, j) => R.ans[j] == null).length; if (full && miss && !R.warn) { R.warn = 1; $("#fb").innerHTML = `<div>Você deixou ${miss} em branco. ${isEx(R) ? "Depois de entrar nos atendimentos não dá para voltar." : ""} Toque de novo para seguir assim mesmo.</div>`; $("#ft").className = "foot w"; return; } if (last) return finish(); } R.i++; save(); question(); };
   $$("[data-j]").forEach(b => b.onclick = () => { R.i = +b.dataset.j; save(); question(); });
@@ -393,7 +398,7 @@ function treeStep() {
 }
 function treeEnd() {
   const t = TREE[tv.id], sum = tv.path.reduce((a, o, i) => a + t.s[i].o[o][1], 0), e = sum >= 20 ? 0 : sum >= 11 ? 1 : 2; S.tr[t.id] = Math.max(S.tr[t.id] || 0, sum); did("weak"); gain(5 + sum);
-  t.s.forEach((s, i) => learn(`t:${t.id}.${i}`, "atende", s.o[tv.path[i]][1] >= 3)); save(); snd(e ? "clique" : "fim");
+  t.s.forEach((s, i) => learn(`t:${t.id}.${i}`, "atende", s.o[tv.path[i]][1] >= 3)); save(); snd(e ? "quase" : "fim", { perf: sum === 25 }); snd("xp", { em: e ? .7 : 1.25 });
   paint(`<section class="res">${e ? "" : conf()}<div class="mst"><div class="disc">${clientS(t.n, t.age, ["ok", "", "sad"][e])}</div></div><strong class="big">${sum} de 25</strong><h1>${["Atendimento excelente", "Atendimento razoável", "O cliente saiu mal atendido"][e]}</h1><p>${esc(t.end[e])}</p><div class="row"><button class="btn" id="again">Atender de novo</button><a class="btn sec" href="#arvores">Outros clientes</a></div></section>
   <section class="pan"><h2>A conversa, fala por fala</h2>${t.s.map((s, i) => { const o = s.o[tv.path[i]], b = s.o.find(x => x[1] === 5); return `<div class="rev"><b>${esc(s.c)}</b><p>Você: ${esc(o[0])}</p><p>${pl(o[1], "ponto", "pontos")}. ${esc(o[2])}</p>${o[1] < 5 ? `<p><b>Melhor:</b> ${esc(b[0])}</p>` : ""}<a href="#l-${s.l}">${esc(LES[s.l].title)}</a></div>`; }).join("")}</section>`, "cpa");
   $("#again").onclick = () => treePlay(t.id);
@@ -411,7 +416,7 @@ function finish() {
   if (R.kind === "l") { first = !passed(R.les) && pass; setL(R.les, { best: Math.max(L(R.les).best || 0, p) }); if (pass) { did("les"); if (first) did("pt"); if (!L(R.les).story) setL(R.les, { story: 1 }); S.pt[R.les] = ptN(R.les); }}
   else if (R.kind === "d") S.diag.cpa = { d: today(), ok, n }; else if (R.kind === "r" || R.kind === "e") did("weak");
   else { S.sims.push({ c: c.id, full: R.kind === "f", ok, n, d: today(), ex: R.ex, by, tp: isEx(R) ? tp : undefined }); S.sims = S.sims.slice(-60); if (R.kind === "f") did("sim"); if (isEx(R)) S.ex[R.ex] = [ok, today()]; }
-  const min = Math.max(1, Math.round((Date.now() - R.t0) / 6e4)); S.run = null; gain(ok * 2 + (first ? 20 : 0)); if (R.kind === "f" && pass) S.co += 20; snd(pass ? "fim" : "clique"); save();
+  const min = Math.max(1, Math.round((Date.now() - R.t0) / 6e4)); S.run = null; gain(ok * 2 + (first ? 20 : 0)); const rico = R.kind === "f" && pass; if (rico) S.co += 20; snd(R.kind === "d" ? "fim" : pass ? "licao" : "quase"); snd("xp", { em: R.kind === "d" ? 1.25 : pass ? 1.85 : .7 }); if (rico) snd("moeda", { em: 2.25 }); save();
   const nx = nextOf(c), F = R.kind === "f", D = R.kind === "d", wk = Object.entries(ls).filter(([, v]) => v[0] / v[1] < .7).sort((a, b) => (b[1][1] - b[1][0]) * themeOf(b[0])[1] - (a[1][1] - a[1][0]) * themeOf(a[0])[1]).slice(0, 4);
   paint(`<section class="res">${pass ? conf() : ""}${fala(D ? "Anotei tudo. Sua trilha já está ajustada." : pass ? (ok === n ? "perfeito" : "fim") : "erro", D ? "estuda" : pass ? "festa" : "pensa", 150)}<strong class="big">${ok} de ${n}</strong><h1>${D ? "Diagnóstico pronto" : pass ? (F ? "Você passaria neste simulado" : R.kind === "l" ? "Lição dominada!" : "Muito bem!") : "Ainda não foi dessa vez"}</h1><p>${F ? `A ${c.name} pede ${c.ok} acertos. Você levou ${min} min. ${isEx(R) ? `Nas árvores, fez ${tp} de 50 pontos; aqui só a melhor resposta conta como acerto.` : ""}` : D ? "É um retrato rápido, não uma nota. Seu plano já usa estes pontos." : `${R.les && R.kind === "l" ? `O mínimo é ${Math.ceil(PASS * n)} de ${n}. ` : ""}${pass ? (bad.length ? "Os erros abaixo valem uma leitura." : "Você acertou tudo.") : "Leia as explicações. O Touro vai treinar esses pontos com você."}`}</p>
   <div class="row"><button class="btn" id="again">${D ? "Ver meu plano" : F ? "Ver os simulados" : R.kind === "l" ? (pass ? "Continuar" : "Tentar de novo") : "Continuar treinando"}</button>${bad.some(b => typeof b[0] === "string") && !D ? `<button class="btn sec" id="fix">Refazer os erros</button>` : ""}<a class="btn sec" href="#inicio">Trilha</a></div></section>
@@ -467,26 +472,26 @@ function treino() {
 }
 const gtop = (t, p, r) => `<div class="top2"><div class="bar2"><a href="#treino" aria-label="Sair">${IC.x}</a><span class="bar"><i id="gb" style="width:${p}%"></i></span></div><p class="sub"><span>${t}</span><span id="gs">${r}</span></p></div>`;
 function gend(id, pts, max, xp, miss) {
-  clearInterval(tick); const best = pts > (S.gm[id] || 0); if (best) S.gm[id] = pts; did("game"); gain(xp); snd(pts >= max * .7 ? "fim" : "clique"); const good = pts >= max * .7;
+  clearInterval(tick); const best = pts > (S.gm[id] || 0); if (best) S.gm[id] = pts; did("game"); gain(xp); snd(pts >= max * .7 ? "fim" : "quase", { perf: pts >= max }); snd("xp", { em: pts >= max * .7 ? 1.25 : .7 }); const good = pts >= max * .7;
   paint(`<section class="res">${good ? conf() : ""}${fala(good ? "fim" : "erro", good ? "festa" : "pensa", 140)}<strong class="big">${pts}${max < 900 ? " de " + max : ""}</strong><h1>${good ? "Mandou bem!" : "Vale jogar de novo"}</h1><p>Você ganhou ${xp} pontos.${best ? " É seu novo recorde." : ""}</p><div class="row"><button class="btn" id="again">Jogar de novo</button><a class="btn sec" href="#treino">Outros jogos</a></div></section>
   ${miss.length ? `<section class="pan"><h2>Foi para a sua revisão</h2>${miss.map(([a, b, l]) => `<div class="rev"><b>${esc(a)}</b><p>${esc(b)}</p><a href="#l-${l}">${esc(LES[l].title)}</a></div>`).join("")}</section>` : ""}`);
   $("#again").onclick = () => play(id);
 }
 const lesCards = l => LES[l].k.slice(0, 1).forEach((_, i) => due(l + "." + i));
 const due = id => learn(cid(id), "def", false), know = (id, ok) => learn(cid(id), "def", ok);
-const play = id => ({ pares: gPairs, frase: gFill, raio: gFlash, ordem: gOrder, caca: gSoup })[id]();
+const play = id => (som.zera(), { pares: gPairs, frase: gFill, raio: gFlash, ordem: gOrder, caca: gSoup }[id]());
 
 function gPairs() {
   const c = cur(), used = []; let round = 0, hits = 0, miss = new Map();
   const go1 = () => {
-    let g; do g = pickSt(groups(c).filter(x => x.length >= 4), x => x[0].les); while (used.includes(g[0].id) && used.length < 6); used.push(g[0].id);
+    const G = groups(c).filter(x => x.length >= 4), nv = G.filter(x => !used.includes(x[0].id)), g = pickSt(nv.length ? nv : G, x => x[0].les); used.push(g[0].id);
     const it = shuf(g).slice(0, 4), R = shuf(it); let sel = null, left = 4;
     paint(`<div class="st">${gtop("Ligue os pares", round / 3 * 100, `Rodada ${round + 1} de 3`)}<article><div class="ask">${face(c, 64, "hm")}<h1>Toque no termo e na definição dele</h1></div><div class="pair"><div>${it.map(x => `<button data-a="${x.id}">${esc(x.f)}</button>`).join("")}</div><div>${R.map(x => `<button data-b="${x.id}">${esc(x.b)}</button>`).join("")}</div></div><p id="pm" class="note" role="status"></p></article></div>`, c.id, true);
-    const hit = b => { if (!sel) { sel = b; b.classList.add("sel"); return; } if (sel === b || !!sel.dataset.a === !!b.dataset.a) { sel.classList.remove("sel"); sel = sel === b ? null : b; if (sel) b.classList.add("sel"); return; }
+    const hit = b => { if (!sel) { snd("clique"); sel = b; b.classList.add("sel"); return; } if (sel === b || !!sel.dataset.a === !!b.dataset.a) { snd("clique"); sel.classList.remove("sel"); sel = sel === b ? null : b; if (sel) b.classList.add("sel"); return; }
       const A = sel.dataset.a || b.dataset.a, B = sel.dataset.b || b.dataset.b, s = sel; s.classList.remove("sel"); sel = null;
-      if (A === B) { [s, b].forEach(x => { x.classList.add("r"); x.disabled = true; }); if (!miss.has(A)) { hits++; know(A, true); } left--; if (!left) { round++; setTimeout(round < 3 ? go1 : () => gend("pares", hits, 12, 6 + hits, [...miss.values()]), 650); } }
+      snd(A === B ? "par" : "naopar"); if (A === B) { [s, b].forEach(x => { x.classList.add("r"); x.disabled = true; }); if (!miss.has(A)) { hits++; know(A, true); } left--; if (!left) { round++; setTimeout(round < 3 ? go1 : () => gend("pares", hits, 12, 6 + hits, [...miss.values()]), 650); } }
       else { const x = it.find(z => z.id === A); miss.set(A, [x.f, x.b, x.les]); due(A); [s, b].forEach(x => { x.classList.add("w"); setTimeout(() => x.classList.remove("w"), 500); }); $("#pm").textContent = "Esse par não combina. Tente outro."; } };
-    $$(".pair button").forEach(b => b.onclick = () => { snd("clique"); hit(b); });
+    $$(".pair button").forEach(b => b.onclick = () => hit(b));
   }; go1();
 }
 function gFill() {
@@ -500,13 +505,13 @@ function gFlash() {
   const c = cur(), G = groups(c).filter(g => g.length > 2), miss = []; let t = 60, ok = 0, no = 0, last = "";
   paint(`<div class="st">${gtop("Relâmpago", 100, "60 s")}<article><div class="ask">${face(c, 72, "hm")}<h1 id="ft1"></h1></div><p class="say up" id="ft2"></p><p id="fr" class="fr" role="status"></p></article><div class="foot"><nav><button class="btn no" data-v="0">Falso</button><button class="btn yes" data-v="1">Verdadeiro</button></nav></div></div>`, c.id, true);
   let cur1; const next = () => { let g, x; do { g = pickSt(G, z => z[0].les); x = shuf(g)[0]; } while (x.id === last); last = x.id; const v = Math.random() < .5, y = v ? x : shuf(g.filter(z => z !== x))[0]; cur1 = { x, v }; $("#ft1").textContent = x.f; $("#ft2").textContent = y.b; };
-  $$("[data-v]").forEach(b => b.onclick = () => { const g = (b.dataset.v === "1") === cur1.v, x = cur1.x; snd(g ? "par" : "erro"); if (g) { ok++; know(x.id, true); } else { no++; due(x.id); miss.push([x.f, x.b, x.les]); } $("#fr").textContent = g ? "Certo!" : `Não. ${x.f}: ${x.b}`; $("#fr").className = "fr " + (g ? "g" : "b"); next(); });
-  next(); clearInterval(tick); tick = setInterval(() => { if (!$("#ft2")) return clearInterval(tick); t--; $("#gs").textContent = t + " s"; $("#gb").style.width = t / 60 * 100 + "%"; if (t <= 0) gend("raio", Math.max(0, ok - no), 999, Math.min(20, 4 + ok), miss); }, 1000);
+  $$("[data-v]").forEach(b => b.onclick = () => { const g = (b.dataset.v === "1") === cur1.v, x = cur1.x; snd(g ? "par" : "naopar"); if (g) { ok++; know(x.id, true); } else { no++; due(x.id); miss.push([x.f, x.b, x.les]); } $("#fr").textContent = g ? "Certo!" : `Não. ${x.f}: ${x.b}`; $("#fr").className = "fr " + (g ? "g" : "b"); next(); });
+  next(); clearInterval(tick); tick = setInterval(() => { if (!$("#ft2")) return clearInterval(tick); t--; if (t > 0 && t < 6) snd("tique"); $("#gs").textContent = t + " s"; $("#gb").style.width = t / 60 * 100 + "%"; if (t <= 0) gend("raio", Math.max(0, ok - no), 999, Math.min(20, 4 + ok), miss); }, 1000);
 }
 function gOrder() {
   const q = shuf(prefer(ORDER, x => x[2]).slice(0, 7)).slice(0, 3), miss = []; let i = 0, ok = 0;
   const step = () => { const [t, s, les, why] = q[i]; let a; do a = shuf(s); while (a.join() === s.join()); let done = false;
-    const draw1 = () => { $("#ord").innerHTML = a.map((x, k) => `<li class="${done ? (x === s[k] ? "r" : "w") : ""}"><span>${esc(x)}</span>${done ? "" : `<button data-k="${k}" data-d="-1" ${k ? "" : "disabled"} aria-label="Subir ${esc(x)}">${I('<path d="M6 15l6-6 6 6"/>')}</button><button data-k="${k}" data-d="1" ${k < a.length - 1 ? "" : "disabled"} aria-label="Descer ${esc(x)}">${I('<path d="M6 9l6 6 6-6"/>')}</button>`}</li>`).join(""); $$("#ord button").forEach(b => b.onclick = () => { const k = +b.dataset.k, d = +b.dataset.d; [a[k], a[k + d]] = [a[k + d], a[k]]; draw1(); const f = $(`#ord [data-k="${k + d}"][data-d="${d}"]`); if (f && !f.disabled) f.focus(); }); };
+    const draw1 = () => { $("#ord").innerHTML = a.map((x, k) => `<li class="${done ? (x === s[k] ? "r" : "w") : ""}"><span>${esc(x)}</span>${done ? "" : `<button data-k="${k}" data-d="-1" ${k ? "" : "disabled"} aria-label="Subir ${esc(x)}">${I('<path d="M6 15l6-6 6 6"/>')}</button><button data-k="${k}" data-d="1" ${k < a.length - 1 ? "" : "disabled"} aria-label="Descer ${esc(x)}">${I('<path d="M6 9l6 6 6-6"/>')}</button>`}</li>`).join(""); $$("#ord button").forEach(b => b.onclick = () => { const k = +b.dataset.k, d = +b.dataset.d; [a[k], a[k + d]] = [a[k + d], a[k]]; snd("encaixe"); draw1(); const f = $(`#ord [data-k="${k + d}"][data-d="${d}"]`); if (f && !f.disabled) f.focus(); }); };
     paint(`<div class="st">${gtop("Ponha em ordem", i / 3 * 100, `${i + 1} de 3`)}<article><div class="ask">${face(cur(), 64, "hm")}<h1>${esc(t)}</h1></div><p>Use as setas. O primeiro fica em cima.</p><ol id="ord"></ol></article>${foot(0, "Conferir", false)}</div>`, "cpa", true); $("#pv").hidden = true; draw1();
     $("#nx").onclick = () => { if (!done) { done = true; const g = a.join() === s.join(); if (g) ok++; else { miss.push([t, s.join(" → "), les]); lesCards(les); } draw1(); fx(g); tell(g, g ? why : `A ordem é: ${s.join(", ")}. ${why}`); $("#nx").textContent = i === 2 ? "Terminar" : "Próxima"; } else if (++i < 3) step(); else gend("ordem", ok, 3, 5 + ok * 4, miss); }; }; step();
 }
@@ -517,7 +522,7 @@ function gSoup() {
   const found = new Set(), hint = new Set(); let start = null;
   paint(`<div class="st">${gtop("Caça-palavras", 0, "0 de 5")}<article><p>Toque na primeira e na última letra do termo, ou arraste.</p><div class="soup" id="soup">${g.map((r, y) => r.map((c, x) => `<button data-p="${y},${x}" aria-label="${c}, linha ${y + 1}, coluna ${x + 1}">${c}</button>`).join("")).join("")}</div><ul class="clue">${w.map(([t, h]) => `<li data-w="${t}"><span>${esc(h)}</span> <small>${t.length} letras</small></li>`).join("")}</ul><button class="btn sec" id="hint">Mostrar uma palavra</button></article></div>`, "cpa", true);
   const cell = (y, x) => $(`[data-p="${y},${x}"]`), mark = (p, cls) => [...p[0]].forEach((_, i) => cell(p[1] + p[3] * i, p[2] + p[4] * i).classList.add(cls));
-  const got = p => { snd("par"); found.add(p[0]); mark(p, "r"); $(`[data-w="${p[0]}"]`).classList.add("r"); $(`[data-w="${p[0]}"]`).insertAdjacentHTML("afterbegin", `<b>${p[0]}</b> `); $("#gs").textContent = `${found.size} de 5`; $("#gb").style.width = found.size * 20 + "%"; if (found.size === 5) { const n = 5 - hint.size, miss = w.filter(x => hint.has(x[0])); miss.forEach(x => lesCards(x[2])); setTimeout(() => gend("caca", n, 5, 5 + n * 2, miss), 900); } };
+  const got = p => { snd("palavra", { seq: found.size + 1 }); found.add(p[0]); mark(p, "r"); $(`[data-w="${p[0]}"]`).classList.add("r"); $(`[data-w="${p[0]}"]`).insertAdjacentHTML("afterbegin", `<b>${p[0]}</b> `); $("#gs").textContent = `${found.size} de 5`; $("#gb").style.width = found.size * 20 + "%"; if (found.size === 5) { const n = 5 - hint.size, miss = w.filter(x => hint.has(x[0])); miss.forEach(x => lesCards(x[2])); setTimeout(() => gend("caca", n, 5, 5 + n * 2, miss), 900); } };
   const tryIt = (a, b) => { const p = pos.find(([t, y, x, dy, dx]) => { const e = [y + dy * (t.length - 1), x + dx * (t.length - 1)].join(), s = [y, x].join(); return !found.has(t) && (a === s && b === e || a === e && b === s); }); if (p) got(p); else $$("#soup .no").forEach(x => x.classList.remove("no")); return !!p; };
   const S0 = $("#soup"), clr = () => { if (start) { cell(...start.split(",")).classList.remove("sel"); start = null; } };
   let down = null; S0.onpointerdown = e => { const b = e.target.closest("[data-p]"); down = b && b.dataset.p; };
@@ -557,8 +562,8 @@ function route() {
 try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) load(r); else S.mig = 7; } catch (e) { S.mig = 7; }
 { const old = S.xp && S.oi < 2, z = lp.thaw(), g = lp.roll();
   if (old) news.push(["oi", `<b>O app agora se chama Tourinho!</b> ${S.oi ? "" : "A trilha se adapta ao que você acerta e erra. "}Seu progresso está todo aqui.`]);
-  if (z) news.push(["dorme", `<b>Ofensiva salva!</b> Usei ${pl(z, "congelamento", "congelamentos")} para cobrir ${z === 1 ? "o dia" : "os dias"} sem estudo.`]);
-  if (g) news.push([g.mv > 0 ? "festa" : g.mv < 0 ? "triste" : "calmo", `<b>A liga da semana fechou.</b> Você ficou em ${g.pos}º. ${g.mv > 0 ? "Subiu para" : g.mv < 0 ? "Desceu para" : "Segue na"} ${g.mv ? "a " : ""}Liga ${lp.TIER[g.tier][0]}.`]);
+  if (z) news.push(["dorme", `<b>Ofensiva salva!</b> Usei ${pl(z, "congelamento", "congelamentos")} para cobrir ${z === 1 ? "o dia" : "os dias"} sem estudo.`, "muu"]);
+  if (g) news.push([g.mv > 0 ? "festa" : g.mv < 0 ? "triste" : "calmo", `<b>A liga da semana fechou.</b> Você ficou em ${g.pos}º. ${g.mv > 0 ? "Subiu para" : g.mv < 0 ? "Desceu para" : "Segue na"} ${g.mv ? "a " : ""}Liga ${lp.TIER[g.tier][0]}.`, g.mv > 0 ? "sobe" : g.mv < 0 ? "desce" : "segue"]);
   S.oi = 2; save(); ari.abre(); }
 // relógio de estudo: a cada 5 s, só com tela de estudo à vista e toque no último minuto
 let toque = Date.now(); ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => { toque = Date.now(); }, { passive: true }));

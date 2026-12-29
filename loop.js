@@ -1,4 +1,4 @@
-// Loop diário: ofensiva com congelamento, corações, moedas, ligas, som e vibração.
+// Loop diário: ofensiva com congelamento, corações, moedas, ligas e vibração. O som fica em sons.js.
 // Liga.rivais é o único ponto que muda quando houver servidor: hoje devolve robôs, amanhã devolve gente.
 "use strict";
 const Loop = h => {
@@ -29,9 +29,7 @@ const Loop = h => {
   const now = () => { const d = new Date(); return ((d.getDay() + 6) % 7 + (d.getHours() + d.getMinutes() / 60) / 24) / 7; };
   // virou a semana: fecha a anterior, sobe ou desce
   const roll = () => { const g = S().lg, w = monday(); if (!g.w) { g.w = w; h.save(); return null; } if (g.w >= w) return null; const x = weekXp(g.w), pos = table(g.w, g.tier, 1).findIndex(r => r.me) + 1, was = g.tier; let mv = 0; if (x > 0 && pos <= Liga.up && was < 4) mv = 1; else if (x > 0 && pos > Liga.size - Liga.down && was > 0) mv = -1; else if (!x && was > 0) mv = -1; g.tier += mv; g.w = w; h.save(); return x || mv ? { pos, mv, tier: g.tier } : null; };
-  // ---------- som e vibração ----------
-  let ac = null; const NOTE = { clique: [[520, 0, .04, .05]], par: [[660, 0, .08, .1], [880, .07, .1, .1]], certo: [[587, 0, .1, .14], [784, .09, .1, .14], [1175, .18, .22, .13]], erro: [[233, 0, .14, .13], [175, .13, .24, .13]], fim: [[523, 0, .12, .13], [659, .11, .12, .13], [784, .22, .12, .13], [1047, .33, .4, .14]], bau: [[784, 0, .08, .1], [988, .08, .08, .1], [1175, .16, .08, .1], [1568, .24, .08, .1], [1976, .32, .45, .1]], fogo: [[392, 0, .12, .12], [523, .12, .12, .12], [659, .24, .12, .12], [784, .36, .5, .13]] };
-  const snd = k => { if (!S().cfg.som) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); const t = ac.currentTime + .01; for (const [f, a, d, v] of NOTE[k] || []) { const o = ac.createOscillator(), g = ac.createGain(); o.type = k === "erro" ? "triangle" : "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, t + a); g.gain.linearRampToValueAtTime(v, t + a + .012); g.gain.exponentialRampToValueAtTime(.0008, t + a + d); o.connect(g).connect(ac.destination); o.start(t + a); o.stop(t + a + d + .03); } } catch (e) {} };
+  // ---------- vibração ----------
   const vib = p => { if (S().cfg.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
-  return { HP, hearts, wait, lose, heal, streak, thaw, best, on, TIER, Liga, table, now, weekXp, monday, roll, snd, vib };
+  return { HP, hearts, wait, lose, heal, streak, thaw, best, on, TIER, Liga, table, now, weekXp, monday, roll, vib };
 };

@@ -1,4 +1,4 @@
-// Exercícios da Escola Talentos. Cada formato é um componente: recebe o item e devolve { kind, html, start }.
+// Exercícios da Tourinho. Cada formato é um componente: recebe o item e devolve { kind, html, start }.
 // start(raiz, api): api.ready(fn) libera o botão Verificar com a função que corrige; api.done(r) encerra direto.
 // r = { ok, why, sol, parts:[[idDoItem, acertou]] }
 "use strict";

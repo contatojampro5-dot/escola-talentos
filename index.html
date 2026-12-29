@@ -2,12 +2,12 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Escola Talentos</title>
-<meta name="claude:search" content="App de estudos em português para as certificações Anbima CPA, C-Pro R e C-Pro I, com o mascote Touro CPA. Trilha adaptativa com repetição espaçada, etapas de 3 minutos, exercícios de arrastar, ligar, ordenar e calcular, ofensiva, corações, baús e liga semanal contra robôs. Tem simulados inéditos com árvore de decisão. Também: curso, quiz, flashcards, mercado financeiro.">
+<title>Tourinho</title>
+<meta name="claude:search" content="Tourinho, app de estudos em português para as certificações Anbima CPA, C-Pro R e C-Pro I, com o mascote Touro CPA. Trilha adaptativa com repetição espaçada, etapas de 3 minutos, exercícios de arrastar, ligar, ordenar e calcular, ofensiva, corações, baús e liga semanal contra robôs. Tem simulados inéditos com árvore de decisão. Também: curso, quiz, flashcards, mercado financeiro.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Talentos">
+<meta name="apple-mobile-web-app-title" content="Tourinho">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -39,7 +39,7 @@ main{max-width:720px;margin:auto;padding:18px 16px calc(110px + env(safe-area-in
 #tabs em{position:absolute;top:1px;left:calc(50% + 6px);background:var(--bad);color:#fff;font:800 .82rem/21px Nunito,sans-serif;min-width:21px;text-align:center;border-radius:11px;padding:0 5px}
 body.full header.app,body.full #tabs{display:none}body.full main{padding:max(12px,env(safe-area-inset-top,0px)) 16px 0}
 </style>
-<header class="app"><a class="logo" href="#inicio">Escola Talentos</a><div id="stats"></div></header>
+<header class="app"><a class="logo" href="#inicio">Tourinho</a><div id="stats"></div></header>
 <main id="app"></main>
 <nav id="tabs" aria-label="Telas"></nav>
 <style>
@@ -146,6 +146,7 @@ h1.bub{font-size:1.2rem!important;line-height:1.35;font-weight:800}.fala{display
 .now i,.some i{background:var(--c);color:#fff;box-shadow:0 7px 0 var(--b)}.done i{background:var(--gold);color:#5a3d00;box-shadow:0 7px 0 #d99a00}.done i svg{stroke-width:4}.now button i{animation:nd 1.8s ease-in-out infinite}@keyframes nd{50%{transform:translateY(-3px);box-shadow:0 10px 0 var(--b)}}
 .tre i{background:#a560e8;color:#fff;box-shadow:0 7px 0 #6a2fa6}.tre>a::before{content:"";position:absolute;inset:0;border:7px dotted #d9bdf5;border-radius:50%}
 .go1{position:absolute;top:-28px;z-index:2;background:#fff;border:2px solid var(--line);border-radius:12px;padding:4px 12px;color:var(--b);font-weight:900;font-size:.92rem;animation:bob 1.3s ease-in-out infinite}.go1::after{content:"";position:absolute;left:calc(50% - 6px);bottom:-7px;width:10px;height:10px;background:#fff;border:solid var(--line);border-width:0 2px 2px 0;transform:rotate(45deg)}@keyframes bob{50%{margin-top:-6px}}
+.node+.now{margin-top:28px}
 .tw{position:absolute;pointer-events:none}.tw.rt{right:max(0px,calc(50% - 178px))}.tw.lt{left:max(0px,calc(50% - 178px))}
 .bau{height:120px}.bau>button{height:84px}.bau svg{width:88px;overflow:visible}.bau:not(.ready):not(.open) svg{filter:grayscale(1);opacity:.5}.bau.ready svg{animation:shk 1.6s infinite}.bau .no{animation:no .3s}.lidop{transform:translate(0,-16px) rotate(-14deg);transform-origin:12px 40px}@keyframes shk{0%,60%,100%{transform:none}68%,84%{transform:rotate(-6deg)}76%,92%{transform:rotate(6deg)}}
 .node:has(.pop){height:auto;padding-bottom:16px}.pop{width:min(100%,340px);background:var(--b);color:#fff;border-radius:20px;padding:16px;display:grid;gap:10px;margin-top:10px;text-align:left;animation:pop .25s cubic-bezier(.34,1.56,.64,1);transform-origin:50% 0;z-index:2}.pop b{font-size:1.15rem;font-weight:900}.btn.w{background:#fff;color:var(--b);box-shadow:0 4px 0 #ffffff70}.pop .lk{display:flex;justify-content:space-between;gap:12px}.pop .lk a{color:#fff;font-weight:800;min-height:40px;display:flex;align-items:center}

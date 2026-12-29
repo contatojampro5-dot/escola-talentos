@@ -1,4 +1,4 @@
-// Motor adaptativo da Escola Talentos. Não toca na tela: recebe o estado S e devolve decisões. Testável em Node.
+// Motor adaptativo da Tourinho. Não toca na tela: recebe o estado S e devolve decisões. Testável em Node.
 // 1) Memória por item: FSRS-5 (o agendador do Anki moderno), com os pesos padrão publicados pelo projeto.
 // 2) Habilidade por lição: modelo logístico (tipo Elo), atualizado a cada resposta.
 // 3) Escolha: item + formato com chance de acerto perto de 80%, puxando o que venceu ou foi errado.

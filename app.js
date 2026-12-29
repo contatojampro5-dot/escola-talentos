@@ -1,4 +1,4 @@
-// Escola Talentos: motor do app. Estado no aparelho (localStorage talentos.v1), telas por #hash.
+// Tourinho: motor do app. Estado no aparelho (localStorage talentos.v1), telas por #hash.
 "use strict";
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], app = $("#app");
@@ -527,11 +527,11 @@ function route() {
   tabs(on); head();
 }
 try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.v === 1) load(r); else S.mig = 5; } catch (e) { S.mig = 5; }
-{ const old = S.xp && !S.oi, z = lp.thaw(), g = lp.roll();
-  if (old) news.push(["oi", "<b>O app mudou, e eu cheguei!</b> Seu progresso está todo aqui. Agora a trilha se adapta ao que você acerta e erra."]);
+{ const old = S.xp && S.oi < 2, z = lp.thaw(), g = lp.roll();
+  if (old) news.push(["oi", `<b>O app agora se chama Tourinho!</b> ${S.oi ? "" : "A trilha se adapta ao que você acerta e erra. "}Seu progresso está todo aqui.`]);
   if (z) news.push(["dorme", `<b>Ofensiva salva!</b> Usei ${pl(z, "congelamento", "congelamentos")} para cobrir ${z === 1 ? "o dia" : "os dias"} sem estudo.`]);
   if (g) news.push([g.mv > 0 ? "festa" : g.mv < 0 ? "triste" : "calmo", `<b>A liga da semana fechou.</b> Você ficou em ${g.pos}º. ${g.mv > 0 ? "Subiu para" : g.mv < 0 ? "Desceu para" : "Segue na"} ${g.mv ? "a " : ""}Liga ${lp.TIER[g.tier][0]}.`]);
-  S.oi = 1; save(); }
+  S.oi = 2; save(); }
 addEventListener("hashchange", route); route();
 // mascote fora da tela não gasta bateria
 if ("IntersectionObserver" in window) { eye = new IntersectionObserver(a => a.forEach(e => e.target.classList.toggle("off", !e.isIntersecting))); new MutationObserver(() => $$(".touro:not([data-o])").forEach(t => { t.dataset.o = 1; eye.observe(t); })).observe(app, { childList: true, subtree: true }); $$(".touro").forEach(t => { t.dataset.o = 1; eye.observe(t); }); }

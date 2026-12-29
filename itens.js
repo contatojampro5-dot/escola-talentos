@@ -32,6 +32,7 @@ const CAIXAS = [
   ["d3", "Finanças tradicionais ou DeFi?", ["Tradicionais", "DeFi"], [["Banco no meio", 0], ["Supervisão do Banco Central", 0], ["Contrato inteligente executa", 1], ["Corretora descentralizada", 1]], "DeFi troca o intermediário por código em blockchain."],
   ["d4", "Quem faz o quê no cartão?", ["Emissor", "Credenciadora", "Bandeira"], [["Dá o cartão e o limite", 0], ["Aprova a compra", 0], ["Credencia o lojista", 1], ["Repassa a venda ao lojista", 1], ["Define as regras do arranjo", 2]], "Emissor cuida do cliente, credenciadora do lojista e bandeira das regras."]
 ];
+if (typeof CAIXAS2 !== "undefined") CAIXAS.push(...CAIXAS2, ...CAIXASR);
 const NUMR = /^(R\$ )?-?[\d.]+(,\d+)?%?$/, numPt = s => parseFloat(s.replace(/R\$ |%/g, "").replace(/\./g, "").replace(",", "."));
 function montaItens(pool) {
   const IT = {}, BY = {}, STOP = new Set("sobre entre quando porque qualquer pode cliente deve como para mais menos cada pelo pela sem com uma essa esse isso".split(" "));
@@ -39,7 +40,7 @@ function montaItens(pool) {
   for (const les in pool) for (const r of pool[les]) {
     if (r[0] === "k" && r[1] === ":") { const [g, i] = r.slice(2).split("."), it = CON[g][2][+i], n = CON[g][2].length; add(r, les, -.1, ["mcq", "def", "pares", "raio", ...(n > 4 ? ["erro"] : [])], it.join(" "), { g }); }
     else if (r[0] === "m" && r[1] === ":") { const q = CALCQ[r.slice(2)]; add(r, les, .5, ["mcq", "julga", ...(NUMR.test(q.o[0]) ? ["num"] : [])], q.q + " " + q.x); }
-    else { const q = LES[les].q[+r.split(".")[1]]; add(r, les, .2, ["mcq", "julga"], q[0] + " " + q[1][0] + " " + q[2]); }
+    else { const q = LES[les].q[+r.split(".")[1]]; add(r, les, q[4] ? .6 : .2, ["mcq", "julga"], q[0] + " " + q[1][0] + " " + q[2]); }
   }
   for (const les in LES) {
     LES[les].k.forEach((k, i) => add(`d:${les}.${i}`, les, -.2, ["def", "pares", "raio"], k.join(" "), { d: 1 }));
